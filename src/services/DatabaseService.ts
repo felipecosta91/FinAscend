@@ -183,7 +183,6 @@ export class DatabaseService {
     await this.db.runAsync("DELETE FROM transactions");
   }
 
-  // Category methods
   async addCategory(category: { name: string; color?: string; icon?: string }) {
     if (!this.db) throw new Error("Database not initialized");
 
@@ -226,7 +225,6 @@ export class DatabaseService {
     );
   }
 
-  // Account Payable methods
   async addAccountPayable(account: {
     description: string;
     amount: number;
@@ -302,13 +300,11 @@ export class DatabaseService {
     if (!account) throw new Error("Account not found");
 
     await this.db.withTransactionAsync(async () => {
-      // Update account status
       await this.db?.runAsync(
         "UPDATE accounts_payable SET status = 'paid' WHERE id = ?",
         id,
       );
 
-      // Add to transactions
       await this.db?.runAsync(
         "INSERT INTO transactions (description, amount, type, date, category) VALUES (?, ?, ?, ?, ?)",
         account.description,
@@ -320,7 +316,6 @@ export class DatabaseService {
     });
   }
 
-  // Role methods
   async addRole(role: { name: string; budget: number; category?: string }) {
     if (!this.db) throw new Error("Database not initialized");
 
@@ -346,7 +341,6 @@ export class DatabaseService {
       createdAt: string;
     }>("SELECT * FROM roles ORDER BY createdAt DESC");
 
-    // Get items and calculate total for each role
     const rolesWithItems = await Promise.all(
       roles.map(async (role) => {
         const items = await this.db!.getAllAsync<{
@@ -437,13 +431,11 @@ export class DatabaseService {
     if (!role) throw new Error("Role not found");
 
     await this.db.withTransactionAsync(async () => {
-      // Update role status
       await this.db?.runAsync(
         "UPDATE roles SET status = 'closed' WHERE id = ?",
         id,
       );
 
-      // Add total as transaction
       if (role.totalSpent > 0) {
         await this.db?.runAsync(
           "INSERT INTO transactions (description, amount, type, date, category) VALUES (?, ?, ?, ?, ?)",

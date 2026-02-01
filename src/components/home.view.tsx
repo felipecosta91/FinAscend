@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Pressable,
   TextInput,
   ScrollView,
+  DeviceEventEmitter,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { PieChart } from "react-native-chart-kit";
@@ -59,10 +60,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [showActionsModal, setShowActionsModal] = useState(false);
   const [actionTx, setActionTx] = useState<Transaction | null>(null);
 
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener(
+      "openNewTransactionModal",
+      () => {
+        setTimeout(() => setShowAddModal(true), 100);
+      },
+    );
+    return () => subscription.remove();
+  }, []);
+
   const truncateLabel = (label: string, max = 12) =>
     label.length > max ? `${label.slice(0, max)}…` : label;
 
-  // Calculate category totals from transactions
   const categoryTotals = useMemo(() => {
     const totals = new Map<string, number>();
 
@@ -79,7 +89,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
     }));
   }, [transactions]);
 
-  // Match category totals with registered categories to get colors
   const chartData = useMemo(() => {
     if (categoryTotals.length === 0) {
       return [
@@ -222,7 +231,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {!isPastMonth && (
               <TouchableOpacity
                 onPress={() => {
-                  console.log("Button pressed");
                   setShowAddModal(true);
                 }}
                 activeOpacity={0.7}

@@ -48,7 +48,6 @@ export const RoleView: React.FC<RoleViewProps> = ({
   const [selectedRoleId, setSelectedRoleId] = useState<number | null>(null);
   const [expandedRoleId, setExpandedRoleId] = useState<number | null>(null);
 
-  // Form states
   const [roleName, setRoleName] = useState("");
   const [roleBudget, setRoleBudget] = useState("");
   const [roleCategory, setRoleCategory] = useState("");
@@ -355,7 +354,6 @@ export const RoleView: React.FC<RoleViewProps> = ({
         })}
       </ScrollView>
 
-      {/* Modal Novo Rolê */}
       <Modal visible={showRoleModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
@@ -421,7 +419,6 @@ export const RoleView: React.FC<RoleViewProps> = ({
         </View>
       </Modal>
 
-      {/* Modal Novo Item */}
       <Modal visible={showItemModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>

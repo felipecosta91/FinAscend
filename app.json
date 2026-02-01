@@ -4,10 +4,10 @@
     "slug": "finascend",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/splash.png",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/splash.png",
+      "image": "./assets/splash-clean.png",
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     },
@@ -16,14 +16,22 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "icon": "./assets/splash.png"
+      "icon": "./assets/icon.png"
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/splash.png",
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
       },
       "package": "com.anonymous.finascend"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ce0584c7-28c2-4a2e-8e6e-b49a6c21d6a1"
+      }
+    },
+    "plugins": [
+      "expo-quick-actions"
+    ]
   }
 }

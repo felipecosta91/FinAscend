@@ -24,6 +24,8 @@ export class NotificationService {
           shouldShowAlert: true,
           shouldPlaySound: true,
           shouldSetBadge: false,
+          shouldShowBanner: true,
+          shouldShowList: true,
         }),
       });
 
@@ -44,7 +46,6 @@ export class NotificationService {
     if (!account.id) return;
     if (account.status === "paid") return;
 
-    // Cancel existing notification for this account just in case
     await this.cancelNotification(account.id.toString());
 
     const [year, month, day] = account.dueDate.split("-").map(Number);
@@ -55,7 +56,6 @@ export class NotificationService {
       return;
     }
 
-    // Calculates seconds until trigger to avoid Date type mismatch if any
     const secondsUntilTrigger = Math.floor(
       (dateToTrigger.getTime() - now) / 1000,
     );
@@ -70,7 +70,9 @@ export class NotificationService {
         data: { accountId: account.id },
       },
       trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         seconds: secondsUntilTrigger,
+        repeats: false,
       },
     });
   }
@@ -86,6 +88,27 @@ export class NotificationService {
         await this.scheduleNotification(account);
       }
     }
+  }
+
+  async showPersistentNotification() {
+    if (Platform.OS !== "android") return;
+
+    const identifier = "steady_quick_action";
+
+    await this.cancelNotification(identifier);
+
+    await Notifications.scheduleNotificationAsync({
+      identifier,
+      content: {
+        title: "FinAscend",
+        body: "Toque para adicionar uma nova despesa",
+        sticky: true,
+        autoDismiss: false,
+        priority: Notifications.AndroidNotificationPriority.MAX,
+        data: { action: "new_expense" },
+      },
+      trigger: null,
+    });
   }
 }
 

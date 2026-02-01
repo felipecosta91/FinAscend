@@ -36,7 +36,6 @@ export const AccountsPayableView: React.FC<AccountsPayableViewProps> = ({
     null,
   );
 
-  // Form State
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [dueDate, setDueDate] = useState(
@@ -502,7 +501,6 @@ const styles = StyleSheet.create({
     color: "#666",
   },
 
-  // Modal Styles
   modalContainer: {
     flex: 1,
     backgroundColor: "#F6F8F6CC",

@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, Alert } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Alert,
+  DeviceEventEmitter,
+} from "react-native";
+import * as QuickActions from "expo-quick-actions";
+import * as Notifications from "expo-notifications";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { databaseService } from "./src/services/DatabaseService";
@@ -34,7 +42,48 @@ function AppContent() {
 
   useEffect(() => {
     checkOnboarding();
+    setupQuickActions();
+    setupNotificationHandling();
   }, []);
+
+  const setupQuickActions = () => {
+    QuickActions.setItems([
+      {
+        title: "Nova Despesa",
+        subtitle: "Adicionar pagamento",
+        icon: "compose",
+        id: "new_expense",
+        params: { href: "/new-expense" },
+      },
+    ]);
+
+    const subscription = QuickActions.addListener((action: any) => {
+      if (action.id === "new_expense") {
+        handleQuickAction();
+      }
+    });
+    return () => subscription.remove();
+  };
+
+  const setupNotificationHandling = () => {
+    const subscription = Notifications.addNotificationResponseReceivedListener(
+      (response: any) => {
+        const data = response.notification.request.content.data;
+        if (data?.action === "new_expense") {
+          handleQuickAction();
+          notificationService.showPersistentNotification();
+        }
+      },
+    );
+    return () => subscription.remove();
+  };
+
+  const handleQuickAction = () => {
+    setSelectedTab("home");
+    setTimeout(() => {
+      DeviceEventEmitter.emit("openNewTransactionModal");
+    }, 500);
+  };
 
   const checkOnboarding = async () => {
     try {
@@ -68,6 +117,7 @@ function AppContent() {
 
       try {
         await notificationService.init();
+        await notificationService.showPersistentNotification();
       } catch (error) {
         console.warn("Failed to initialize notifications:", error);
       }
@@ -239,13 +289,11 @@ function AppContent() {
     ]);
   };
 
-  // Accounts methods
   const addAccount = async (account: any) => {
     try {
       const id = await databaseService.addAccountPayable(account);
       await loadAccounts();
 
-      // Schedule notification
       if (account.status === "unpaid") {
         await notificationService.scheduleNotification({ ...account, id });
       }
@@ -262,7 +310,6 @@ function AppContent() {
       await databaseService.updateAccountPayable(id, account);
       await loadAccounts();
 
-      // Update notification
       if (account.status === "unpaid") {
         await notificationService.scheduleNotification({ ...account, id });
       } else {
@@ -314,7 +361,7 @@ function AppContent() {
               await databaseService.payAccount(id);
               await notificationService.cancelNotification(id.toString());
               await loadAccounts();
-              await loadMonthData(currentMonth); // Update budget
+              await loadMonthData(currentMonth);
               Alert.alert("Sucesso", "Conta paga e adicionada ao orçamento!");
             } catch (error) {
               console.error("Error paying account:", error);
@@ -326,7 +373,6 @@ function AppContent() {
     );
   };
 
-  // Role methods
   const loadRoles = async () => {
     try {
       const rolesData = await databaseService.getAllRoles();
